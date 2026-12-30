@@ -7,6 +7,39 @@ use Illuminate\Validation\ValidationException;
 
 class AttendanceImporter
 {
+    /** Lưu danh sách dòng xem trước vào file (tránh vượt max_allowed_packet), trả về chuỗi JSON nhỏ để lưu DB. */
+    public static function storePreview(array $rows): string
+    {
+        $dir = storage_path('app/attendance_previews');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+        $name = bin2hex(random_bytes(16)).'.json';
+        file_put_contents($dir.'/'.$name, json_encode($rows, JSON_UNESCAPED_UNICODE));
+
+        return json_encode(['file' => $name]);
+    }
+
+    public static function loadPreview(?string $raw): array
+    {
+        $data = $raw ? json_decode($raw, true) : null;
+        if (is_array($data) && isset($data['file']) && is_string($data['file']) && preg_match('/^[a-f0-9]{32}\.json$/', $data['file'])) {
+            $path = storage_path('app/attendance_previews/'.$data['file']);
+
+            return is_file($path) ? (json_decode(file_get_contents($path), true) ?: []) : [];
+        }
+
+        return is_array($data) ? $data : [];
+    }
+
+    public static function deletePreviewFile(?string $raw): void
+    {
+        $data = $raw ? json_decode($raw, true) : null;
+        if (is_array($data) && isset($data['file']) && is_string($data['file']) && preg_match('/^[a-f0-9]{32}\.json$/', $data['file'])) {
+            @unlink(storage_path('app/attendance_previews/'.$data['file']));
+        }
+    }
+
     public function inspect(array $rows): array
     {
         $codes = [];
@@ -59,6 +92,7 @@ class AttendanceImporter
         }
 
         $lockedPeriods = DB::table('attendance_periods')->where('status', 'locked')->get();
+        $lockedDateCache = [];
 
         foreach ($rows as &$r) {
             $r['old'] = null;
@@ -79,20 +113,30 @@ class AttendanceImporter
                 }
                 $key = $employee->id . '_' . $r['date'];
                 $old = $oldEntries[$key] ?? null;
-                $r['old'] = $old ? (array) $old : null;
+                $r['old'] = $old ? [
+                    'id' => $old->id,
+                    'employee_id' => $old->employee_id,
+                    'employee_name' => $old->employee_name,
+                    'department_id' => $old->department_id ?? null,
+                    'work_date' => $old->work_date,
+                    'checkin' => $old->checkin,
+                    'checkout' => $old->checkout,
+                ] : null;
                 $r['duplicate'] = $old && $old->checkin === $r['in'] && $old->checkout === $r['out'] && $old->employee_name === $r['name'] && (isset($old->department_id) ? $old->department_id === $employee->department_id : true);
                 if (isset($dailyAdjustments[$key])) {
                     $r['errors'][] = 'Ngày đã có phiếu điều chỉnh; cần đối soát riêng.';
                 }
             }
             if ($r['date']) {
-                $dYear = (int) substr($r['date'], 0, 4);
-                $dMonth = (int) substr($r['date'], 5, 2);
-                $isLocked = $lockedPeriods->contains(function ($p) use ($r, $dYear, $dMonth) {
-                    return ($p->start_date && $p->end_date && $p->start_date <= $r['date'] && $p->end_date >= $r['date'])
-                        || ($p->year == $dYear && $p->month == $dMonth);
-                });
-                if ($isLocked) {
+                if (!array_key_exists($r['date'], $lockedDateCache)) {
+                    $dYear = (int) substr($r['date'], 0, 4);
+                    $dMonth = (int) substr($r['date'], 5, 2);
+                    $lockedDateCache[$r['date']] = $lockedPeriods->contains(function ($p) use ($r, $dYear, $dMonth) {
+                        return ($p->start_date && $p->end_date && $p->start_date <= $r['date'] && $p->end_date >= $r['date'])
+                            || ($p->year == $dYear && $p->month == $dMonth);
+                    });
+                }
+                if ($lockedDateCache[$r['date']]) {
                     $r['errors'][] = 'Kỳ công đã khóa.';
                 }
             }
@@ -123,7 +167,7 @@ class AttendanceImporter
             if (! $batch || $batch->status !== 'pending' || ! $batch->preview || now()->gt($batch->expires_at)) {
                 throw ValidationException::withMessages(['file' => 'Bản xem trước đã hết hạn hoặc đã nhập. Hãy tải file lại.']);
             }
-            $rows = json_decode($batch->preview, true);
+            $rows = self::loadPreview($batch->preview);
             $success = 0;
             $duplicate = 0;
             $skipped = 0;
@@ -165,7 +209,6 @@ class AttendanceImporter
                 }
             }
 
-            $auditLogs = [];
             $now = now();
 
             // Đảm bảo các dòng có cảnh báo "ngừng hoạt động" không bị coi là lỗi kể cả từ preview cũ
@@ -176,7 +219,49 @@ class AttendanceImporter
             }
             unset($item);
 
-            foreach ($rows as $r) {
+            // 3. Đối chiếu lại toàn bộ dòng ứng viên trong 1 lần batch (tránh N+1 query cho từng dòng)
+            $candidateIndices = [];
+            $candidates = [];
+            foreach ($rows as $idx => $r) {
+                if (!empty($r['errors'])) {
+                    continue;
+                }
+                if (($r['new_employee'] && ! $create) || ($r['old'] && ! $r['duplicate'] && ! $replace)) {
+                    continue;
+                }
+                $candidateIndices[] = $idx;
+                $clean = $r;
+                $clean['errors'] = [];
+                $clean['warnings'] = [];
+                $candidates[] = $clean;
+            }
+
+            $inspectedCandidates = !empty($candidates) ? $this->inspect($candidates) : [];
+            $currentMap = [];
+            foreach ($candidateIndices as $pos => $origIdx) {
+                $currentMap[$origIdx] = $inspectedCandidates[$pos];
+            }
+
+            $normalizeOld = static function (?array $old): ?array {
+                if (! $old) {
+                    return null;
+                }
+
+                return [
+                    'id' => $old['id'] ?? null,
+                    'employee_id' => $old['employee_id'] ?? null,
+                    'employee_name' => $old['employee_name'] ?? null,
+                    'department_id' => $old['department_id'] ?? null,
+                    'work_date' => $old['work_date'] ?? null,
+                    'checkin' => $old['checkin'] ?? null,
+                    'checkout' => $old['checkout'] ?? null,
+                ];
+            };
+
+            $writableRows = [];
+            $newEmployeesPayload = [];
+
+            foreach ($rows as $idx => $r) {
                 if (!empty($r['errors'])) {
                     $errors++;
                     continue;
@@ -187,9 +272,8 @@ class AttendanceImporter
                 }
 
                 $codeStr = (string) $r['code'];
-                $employee = $employees[$codeStr] ?? null;
-                $current = $this->inspect([$r])[0];
-                if ($current['errors'] || $current['old'] != $r['old'] || ($current['new_employee'] !== $r['new_employee'] && ! isset($created[$codeStr]))) {
+                $current = $currentMap[$idx];
+                if ($current['errors'] || $normalizeOld($current['old']) != $normalizeOld($r['old']) || $current['new_employee'] !== $r['new_employee']) {
                     throw ValidationException::withMessages(['file' => 'Dữ liệu đã thay đổi từ lúc xem trước (dòng '.$r['line'].'). Chưa nhập dòng nào. Hãy tải file lại.']);
                 }
                 if ($current['duplicate']) {
@@ -197,8 +281,8 @@ class AttendanceImporter
                     continue;
                 }
 
-                if (! $employee) {
-                    $employeeId = DB::table('employees')->insertGetId([
+                if (! isset($employees[$codeStr]) && ! isset($newEmployeesPayload[$codeStr])) {
+                    $newEmployeesPayload[$codeStr] = [
                         'employee_code' => $r['code'],
                         'name' => $r['name'],
                         'department_id' => null,
@@ -206,64 +290,102 @@ class AttendanceImporter
                         'status' => 'active',
                         'created_at' => $now,
                         'updated_at' => $now,
-                    ]);
-                    $created[$codeStr] = true;
-                    $employeeDeptId = null;
-                    $employees[$codeStr] = (object)[
-                        'id' => $employeeId,
-                        'employee_code' => $r['code'],
-                        'name' => $r['name'],
-                        'department_id' => null,
-                        'status' => 'active'
                     ];
-                } else {
-                    $employeeId = $employee->id;
-                    $employeeDeptId = $employee->department_id;
                 }
 
+                $writableRows[] = $r;
+            }
+
+            // 4. Tạo hàng loạt nhân viên mới (nếu có)
+            if (!empty($newEmployeesPayload)) {
+                foreach (array_chunk(array_values($newEmployeesPayload), 500) as $chunk) {
+                    DB::table('employees')->insert($chunk);
+                }
+                foreach (array_chunk(array_map('strval', array_keys($newEmployeesPayload)), 1000) as $codeChunk) {
+                    $insertedEmps = DB::table('employees')->whereIn('employee_code', $codeChunk)->get();
+                    foreach ($insertedEmps as $emp) {
+                        $employees[(string) $emp->employee_code] = $emp;
+                    }
+                }
+            }
+
+            // 5. Chuẩn bị dữ liệu insert / update theo lô cho attendance_entries
+            $toInsert = [];
+            $toUpdate = [];
+            foreach ($writableRows as $r) {
+                $emp = $employees[(string) $r['code']];
+                $payload = [
+                    'employee_id' => $emp->id,
+                    'work_date' => $r['date'],
+                    'employee_name' => $r['name'],
+                    'department_id' => $emp->department_id,
+                    'checkin' => $r['in'],
+                    'checkout' => $r['out'],
+                    'attendance_import_id' => $id,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+                if ($r['old']) {
+                    $toUpdate[] = $payload;
+                } else {
+                    $toInsert[] = $payload;
+                }
+            }
+
+            foreach (array_chunk($toInsert, 500) as $chunk) {
+                DB::table('attendance_entries')->insert($chunk);
+            }
+
+            foreach (array_chunk($toUpdate, 500) as $chunk) {
+                DB::table('attendance_entries')->upsert(
+                    $chunk,
+                    ['employee_id', 'work_date'],
+                    ['employee_name', 'department_id', 'checkin', 'checkout', 'attendance_import_id', 'updated_at']
+                );
+            }
+
+            // Lấy ID các bản ghi vừa insert để ghi audit_logs chính xác
+            $insertedEntryIds = [];
+            if (!empty($toInsert)) {
+                $createdEntries = DB::table('attendance_entries')
+                    ->where('attendance_import_id', $id)
+                    ->select('id', 'employee_id', 'work_date')
+                    ->get();
+                foreach ($createdEntries as $ce) {
+                    $insertedEntryIds[$ce->employee_id.'_'.$ce->work_date] = $ce->id;
+                }
+            }
+
+            $auditLogs = [];
+            foreach ($writableRows as $r) {
+                $emp = $employees[(string) $r['code']];
+                $entryId = $r['old'] ? $r['old']['id'] : ($insertedEntryIds[$emp->id.'_'.$r['date']] ?? null);
                 $values = [
                     'employee_name' => $r['name'],
-                    'department_id' => $employeeDeptId,
+                    'department_id' => $emp->department_id,
                     'checkin' => $r['in'],
                     'checkout' => $r['out'],
                     'attendance_import_id' => $id,
                     'updated_at' => $now,
                 ];
-
-                if ($r['old']) {
-                    $entryId = $r['old']['id'];
-                    DB::table('attendance_entries')->where('id', $entryId)->update($values);
-                } else {
-                    $entryId = DB::table('attendance_entries')->insertGetId($values + [
-                        'employee_id' => $employeeId,
-                        'work_date' => $r['date'],
-                        'created_at' => $now,
-                    ]);
-                }
-
                 $auditLogs[] = [
                     'user_id' => $user,
                     'action' => $r['old'] ? 'attendance_import_update' : 'attendance_import_create',
                     'model_type' => 'attendance_entries',
                     'model_id' => $entryId,
                     'old_values' => $r['old'] ? json_encode($r['old']) : null,
-                    'new_values' => json_encode($values + ['employee_id' => $employeeId, 'work_date' => $r['date']]),
+                    'new_values' => json_encode($values + ['employee_id' => $emp->id, 'work_date' => $r['date']]),
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
-
-                if (count($auditLogs) >= 500) {
-                    DB::table('audit_logs')->insert($auditLogs);
-                    $auditLogs = [];
-                }
-
                 $success++;
             }
 
-            if (!empty($auditLogs)) {
-                DB::table('audit_logs')->insert($auditLogs);
+            foreach (array_chunk($auditLogs, 500) as $chunk) {
+                DB::table('audit_logs')->insert($chunk);
             }
 
+            self::deletePreviewFile($batch->preview);
             DB::table('attendance_imports')->where('id', $id)->update([
                 'status' => 'completed',
                 'success_rows' => $success,

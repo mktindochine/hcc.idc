@@ -181,7 +181,7 @@ class AttendanceImportController extends Controller
         }
         $rows = $importer->inspect($rows);
         DB::table('attendance_imports')->where('status', 'pending')->where('expires_at', '<', now())->update(['preview' => null, 'status' => 'failed', 'error_message' => 'Bản xem trước hết hạn.']);
-        $id = DB::table('attendance_imports')->insertGetId(['filename' => mb_substr(basename($file->getClientOriginalName()), 0, 255), 'file_hash' => hash_file('sha256', $file->getRealPath()), 'uploaded_by' => $request->user()->id, 'total_rows' => count($rows), 'status' => 'pending', 'preview' => json_encode($rows, JSON_UNESCAPED_UNICODE), 'expires_at' => now()->addHour(), 'created_at' => now(), 'updated_at' => now()]);
+        $id = DB::table('attendance_imports')->insertGetId(['filename' => mb_substr(basename($file->getClientOriginalName()), 0, 255), 'file_hash' => hash_file('sha256', $file->getRealPath()), 'uploaded_by' => $request->user()->id, 'total_rows' => count($rows), 'status' => 'pending', 'preview' => AttendanceImporter::storePreview($rows), 'expires_at' => now()->addHour(), 'created_at' => now(), 'updated_at' => now()]);
 
         return redirect()->route('backend.attendance.show', $id);
     }
@@ -194,7 +194,7 @@ class AttendanceImportController extends Controller
             return redirect()->route('backend.attendance.index')->withErrors(['file' => 'Bản xem trước đã hết hạn hoặc đã xử lý.']);
         }
 
-        return view('backend.attendance.preview', ['batch' => $batch, 'rows' => json_decode($batch->preview, true)]);
+        return view('backend.attendance.preview', ['batch' => $batch, 'rows' => AttendanceImporter::loadPreview($batch->preview)]);
     }
 
     public function confirm(Request $request, int $id, AttendanceImporter $importer)

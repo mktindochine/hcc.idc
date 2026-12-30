@@ -5,19 +5,29 @@ namespace App\Services;
 use DateTimeImmutable;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class AttendanceFileReader
 {
+    private static array $weekdayCache = [];
+
+    private array $keyCache = [];
+
     public static function weekday(string $date): string
     {
-        return ['CN', 'Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy'][(int) (new DateTimeImmutable($date))->format('w')];
+        return self::$weekdayCache[$date] ??= ['CN', 'Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy'][(int) (new DateTimeImmutable($date))->format('w')];
     }
 
     private function key($v): string
     {
-        return preg_replace('/[^a-z0-9]/', '', strtolower(Str::ascii(trim((string) $v))));
+        $s = trim((string) $v);
+        if ($s === '') {
+            return '';
+        }
+
+        return $this->keyCache[$s] ??= preg_replace('/[^a-z0-9]/', '', strtolower(Str::ascii($s)));
     }
 
     public function read(string $path, string $format): array
@@ -41,6 +51,9 @@ class AttendanceFileReader
         }
         $reader = IOFactory::createReader(IOFactory::identify($path, ['Xlsx', 'Xls']));
         $reader->setReadDataOnly(true);
+        if (method_exists($reader, 'setReadEmptyCells')) {
+            $reader->setReadEmptyCells(false);
+        }
         $info = $reader->listWorksheetInfo($path);
         if (count($info) > 10) {
             throw new InvalidArgumentException('Tối đa 10 sheet mỗi file.');
@@ -55,15 +68,22 @@ class AttendanceFileReader
             $aliases = ['manvien' => 'code', 'manv' => 'code', 'manhanvien' => 'code', 'tennhanvien' => 'name', 'phongban' => 'department', 'ngay' => 'date', 'thu' => 'weekday', 'vao' => 'in', 'giovao' => 'in', 'ra' => 'out', 'giora' => 'out'];
             $matches = [];
             foreach ($book->getWorksheetIterator() as $sheet) {
-                for ($line = 1; $line <= min(30, $sheet->getHighestDataRow()); $line++) {
+                $sheetMaxRow = min(30, $sheet->getHighestDataRow());
+                if ($sheetMaxRow < 1) {
+                    continue;
+                }
+                $sheetMaxCol = $sheet->getHighestDataColumn();
+                $headerRows = $sheet->rangeToArray('A1:'.$sheetMaxCol.$sheetMaxRow, null, false, false);
+                foreach ($headerRows as $idx => $rowValues) {
                     $map = [];
-                    foreach ($sheet->rangeToArray('A'.$line.':'.$sheet->getHighestDataColumn().$line, null, false, false)[0] as $col => $v) {
-                        if (isset($aliases[$this->key($v)])) {
-                            $map[$aliases[$this->key($v)]] = $col + 1;
+                    foreach ($rowValues as $col => $v) {
+                        $k = $this->key($v);
+                        if ($k !== '' && isset($aliases[$k])) {
+                            $map[$aliases[$k]] = $col + 1;
                         }
                     }
                     if (count($map) === 7) {
-                        $matches[] = [$sheet, $line, $map];
+                        $matches[] = [$sheet, $idx + 1, $map];
                         break;
                     }
                 }
@@ -71,18 +91,31 @@ class AttendanceFileReader
             if (count($matches) !== 1) {
                 throw new InvalidArgumentException('Cần đúng một sheet có đủ 7 cột: Mã N.viên, Tên nhân viên, Phòng ban, Ngày, Thứ, Vào, Ra.');
             }
-            [$sheet,$header,$map] = $matches[0];
+            [$sheet, $header, $map] = $matches[0];
+            $maxRow = $sheet->getHighestDataRow();
+            $cells = $sheet->getCellCollection();
+            $colLetters = [];
+            foreach ($map as $key => $col) {
+                $colLetters[$key] = Coordinate::stringFromColumnIndex($col);
+            }
+            $dateCache = [];
+            $validWeekdaysCache = [];
             $rows = [];
-            for ($line = $header + 1; $line <= $sheet->getHighestDataRow(); $line++) {
+            for ($line = $header + 1; $line <= $maxRow; $line++) {
                 $v = [];
-                foreach ($map as $key => $col) {
-                    $cell = $sheet->getCell([$col, $line]);
-                    $v[$key] = $cell->getValue();
-                    if ($key === 'code' && is_numeric($v[$key])) {
-                        $v[$key] = $cell->getFormattedValue();
+                $hasValue = false;
+                foreach ($colLetters as $key => $colLetter) {
+                    $cell = $cells->get($colLetter.$line);
+                    $val = $cell ? $cell->getValue() : null;
+                    if ($key === 'code' && is_numeric($val) && $cell) {
+                        $val = $cell->getFormattedValue();
                     }
+                    if (! $hasValue && $val !== null && trim((string) $val) !== '') {
+                        $hasValue = true;
+                    }
+                    $v[$key] = $val;
                 }
-                if (! array_filter($v, fn ($x) => $x !== null && trim((string) $x) !== '')) {
+                if (! $hasValue) {
                     continue;
                 }
                 $r = ['line' => $line, 'code' => trim((string) $v['code']), 'name' => trim((string) $v['name']), 'department' => trim((string) $v['department']), 'date' => null, 'in' => null, 'out' => null, 'errors' => [], 'warnings' => []];
@@ -98,12 +131,23 @@ class AttendanceFileReader
                     if ($r['name'] === '' || $r['department'] === '' || mb_strlen($r['name']) > 255 || mb_strlen($r['department']) > 255) {
                         throw new InvalidArgumentException('Tên/phòng ban trống hoặc quá dài.');
                     }
-                    $r['date'] = $this->date($v['date'], $format);
+                    $rawDate = $v['date'];
+                    $dateKey = (is_numeric($rawDate) ? 'n:' : 's:').trim((string) $rawDate);
+                    $r['date'] = $dateCache[$dateKey] ?? ($dateCache[$dateKey] = $this->date($rawDate, $format));
                     $r['in'] = $this->time($v['in']);
                     $r['out'] = $this->time($v['out']);
-                    $n = (int) (new DateTimeImmutable($r['date']))->format('w') + 1;
-                    $day = $this->key(self::weekday($r['date']));
-                    if (! in_array($this->key($v['weekday']), [$day, 'thu'.$day, 'thu'.$n, (string) $n, $n === 1 ? 'chunhat' : 't'.$n], true)) {
+                    if (! isset($validWeekdaysCache[$r['date']])) {
+                        $n = (int) (new DateTimeImmutable($r['date']))->format('w') + 1;
+                        $day = $this->key(self::weekday($r['date']));
+                        $validWeekdaysCache[$r['date']] = array_fill_keys([
+                            $day,
+                            'thu'.$day,
+                            'thu'.$n,
+                            (string) $n,
+                            $n === 1 ? 'chunhat' : 't'.$n,
+                        ], true);
+                    }
+                    if (! isset($validWeekdaysCache[$r['date']][$this->key($v['weekday'])])) {
                         throw new InvalidArgumentException('Thứ không khớp ngày: kiểm tra định dạng ngày nguồn.');
                     }
                     if (! $r['in'] && ! $r['out']) {
@@ -156,10 +200,15 @@ class AttendanceFileReader
                 throw new InvalidArgumentException('Ngày Excel không hợp lệ.');
             }
 
-return Date::excelToDateTimeObject((float) $v)->format('Y-m-d');
+            return Date::excelToDateTimeObject((float) $v)->format('Y-m-d');
         }
-        $d = DateTimeImmutable::createFromFormat('!'.$format, trim((string) $v));
+        $str = trim((string) $v);
+        $d = DateTimeImmutable::createFromFormat('!'.$format, $str);
         $e = DateTimeImmutable::getLastErrors();
+        if ((! $d || ($e && ($e['warning_count'] || $e['error_count']))) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $str)) {
+            $d = DateTimeImmutable::createFromFormat('!Y-m-d', $str);
+            $e = DateTimeImmutable::getLastErrors();
+        }
         if (! $d || ($e && ($e['warning_count'] || $e['error_count']))) {
             throw new InvalidArgumentException('Ngày không hợp lệ.');
         }

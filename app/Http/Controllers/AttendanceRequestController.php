@@ -343,7 +343,10 @@ class AttendanceRequestController extends Controller
         
         $deadline = \Carbon\Carbon::create($cycleYear, $cycleMonth, 22, 23, 59, 59);
         
-        if (now() > $deadline) {
+        // Super Admin và HR được tạo phiếu cho nhân viên kể cả khi đã quá hạn chốt công
+        $canBypassDeadline = auth()->check() && auth()->user()->canEditAttendancePunch();
+
+        if (!$canBypassDeadline && now() > $deadline) {
             $msg = 'Đã quá hạn chốt công. Các phiếu của kỳ công tháng ' . $cycleMonth . '/' . $cycleYear . ' (từ 16/' . ($cycleMonth == 1 ? 12 : $cycleMonth - 1) . ' đến 15/' . $cycleMonth . ') chỉ được tạo trước ngày 23 tháng ' . $cycleMonth . '.';
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json(['message' => $msg, 'errors' => ['time' => [$msg]]], 422);

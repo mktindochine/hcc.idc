@@ -24,7 +24,7 @@
                         </div>
                     @endif
                     
-                    @if(auth()->check() && auth()->user()->isAdmin())
+                    @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isHR()))
                     <div class="mb-3">
                         <label class="form-label">Nhân viên <span class="text-danger">*</span></label>
                         <select name="employee_id" class="form-control" required>

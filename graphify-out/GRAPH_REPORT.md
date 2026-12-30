@@ -1,18 +1,18 @@
 # Graph Report - izi  (2026-12-30)
 
 ## Corpus Check
-- 439 files · ~234,526 words
+- 439 files · ~235,139 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 516 file(s) not represented in the graph (top: .tmp 469, (none) 14, .eot 10)
 - WARNING: 516 of 1516 files seen (34%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 6665 nodes · 14159 edges · 453 communities (162 shown, 291 thin omitted)
+- 6668 nodes · 14167 edges · 457 communities (167 shown, 290 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 1108 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `af9d879f`
+- Built from commit: `c88c1320`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -38,20 +38,20 @@
 - Ba
 - n
 - bootstrap.bundle.min.js
-- .constructor
-- U
+- ms
+- rt
 - ti
 - Ni
 - gridjs.umd.js
 - jquery.js
 - bt
-- T
+- q
 - Illuminate\Support\Facades\DB
 - ja
 - Controller
 - E
 - composer.json
-- User
+- Illuminate\Support\Facades\DB
 - we
 - Illuminate\Http\RedirectResponse
 - gr
@@ -65,21 +65,22 @@
 - sweetalert2.min.js
 - Category
 - EvaluationApprovalController.php
-- X
+- Zx
 - AttendanceRequestController.php
 - Pa
 - Hn
 - isValid
 - Sortable.min.js
 - Ji
-- P
+- T
 - Ts
-- qn
+- HccSsoTest
 - cs
 - rs
 - vt
 - Ta
 - Zt
+- nw
 - C
 - kn
 - _n
@@ -89,23 +90,23 @@
 - l
 - n
 - Illuminate\Database\Schema\Blueprint
-- El
+- io
 - Post
 - t
 - dragula.min.js
 - createDuration
-- Menu
 - ge
 - Lt
 - hs
 - Is
 - glightbox.min.js
 - lc
-- ed
+- xt
 - Ro
-- AttendanceCalendarController.php
+- .register
 - Qn
-- ls
+- EvaluationExportController.php
+- qn
 - Lt
 - Qa
 - getLocale
@@ -124,7 +125,7 @@
 - s
 - fo
 - ts
-- O
+- A
 - index.js
 - Illuminate\Database\Migrations\Migration
 - package.json
@@ -135,7 +136,7 @@
 - createUTC
 - E
 - simplebar.min.js
-- sb
+- U
 - .calculate
 - mailbox.init.js
 - todo.init.js
@@ -159,7 +160,7 @@
 - Rn
 - dropzone-min.js
 - filepond.min.js
-- AdminAccessTest
+- User
 - isotope.pkgd.min.js
 - jsvectormap.min.js
 - masonry.pkgd.min.js
@@ -212,7 +213,7 @@
 - 2026_08_12_072056_add_permission_to_users_table.php
 - 2026_09_16_000003_add_employee_id_to_users_table.php
 - 2026_09_17_000002_add_overtime_to_work_schedule_rules.php
-- AttendanceCalendarTest
+- st
 - 2026_09_19_044746_add_overtime_to_attendance_requests_type_enum.php
 - an
 - oo
@@ -220,7 +221,7 @@
 - 2026_09_26_030203_add_parent_id_to_evaluation_criteria_table.php
 - 2026_10_01_075826_add_level_to_employees_table.php
 - 2026_10_01_080740_rename_hr_id_to_manager_l2_id_on_employees_table.php
-- jl
+- Fa
 - 2026_10_07_092302_alter_attendance_entries_replace_department_name_with_id.php
 - 2026_10_07_141117_add_deleted_at_to_employees_table.php
 - 2026_10_29_141500_add_selection_flags_to_evaluation_details_table.php
@@ -269,7 +270,7 @@
 - dashboard-nft.init.js
 - ecommerce-cart.init.js
 - two-step-verification.init.js
-- Ig
+- La
 - categories/create.blade.php
 - categories/edit.blade.php
 - categories/index.blade.php
@@ -322,13 +323,17 @@
 - 2026_09_26_022349_create_evaluation_grades_table.php
 - holidays/index.blade.php
 - bezFunction
-- _s
-- I
-- As
+- os
+- qn
+- sb
+- Kc
+- as
 - 2026_08_14_100000_add_course_tabs_fields_to_posts_table.php
 - 2026_09_18_000002_add_sessions_to_attendance_requests_table.php
 - 2026_09_25_091545_add_hr_id_to_employees_table.php
 - 2026_12_05_000001_add_last_leave_accrued_month_to_employees_table.php
+- Cb
+- Cn
 
 ## God Nodes (most connected - your core abstractions)
 1. `tn` - 131 edges
@@ -345,23 +350,23 @@
 ## Surprising Connections (you probably didn't know these)
 - `WorkScheduleTest` --references--> `User`  [EXTRACTED]
   tests/Feature/WorkScheduleTest.php → app/Models/User.php
-- `eo()` --indirect_call--> `Io()`  [INFERRED]
-  public/admin-assets/libs/echarts/echarts.min.js → public/admin-assets/libs/fullcalendar/index.global.min.js
 - `En()` --indirect_call--> `Nn()`  [INFERRED]
   public/admin-assets/libs/gridjs/gridjs.umd.js → public/admin-assets/libs/chart.js/chart.umd.js
 - `Ss()` --indirect_call--> `ws()`  [INFERRED]
   public/admin-assets/libs/echarts/echarts.min.js → public/admin-assets/libs/chart.js/chart.umd.js
 - `o()` --indirect_call--> `E()`  [INFERRED]
   public/admin-assets/js/pages/plugins/lord-icon-2.1.0.js → public/admin-assets/js/app.js
+- `T()` --indirect_call--> `x()`  [INFERRED]
+  public/admin-assets/js/app.js → public/admin-assets/js/pages/plugins/lord-icon-2.1.0.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (453 total, 291 thin omitted)
+## Communities (457 total, 290 thin omitted)
 
 ### Community 0 - "chart.umd.js"
 Cohesion: 0.02
-Nodes (92): addElements(), ai(), as(), at(), beforeDatasetDraw(), beforeDatasetsDraw(), beforeDraw(), beforeLayout() (+84 more)
+Nodes (91): addElements(), ai(), as(), beforeDatasetDraw(), beforeDatasetsDraw(), beforeDraw(), beforeLayout(), bs() (+83 more)
 
 ### Community 1 - "lord-icon-2.1.0.js"
 Cohesion: 0.02
@@ -369,15 +374,15 @@ Nodes (54): addDecorator(), boxIntersect(), CanvasRenderer(), CanvasRendererBase
 
 ### Community 2 - "echarts.min.js"
 Cohesion: 0.02
-Nodes (98): Ab(), Ax(), bl(), Cf(), cg(), Cl(), co(), ct() (+90 more)
+Nodes (101): Ab(), af(), aw(), Ax(), _B(), Bs(), a(), co() (+93 more)
 
 ### Community 3 - "tn"
 Cohesion: 0.04
-Nodes (9): d(), dt(), ke(), Pn(), Qs(), Sn(), tn, u() (+1 more)
+Nodes (8): d(), dt(), f(), ke(), Pn(), Sn(), tn, u()
 
 ### Community 4 - "index.global.min.js"
 Cohesion: 0.03
-Nodes (67): A(), at(), be(), bs(), bt(), C(), cc(), ci() (+59 more)
+Nodes (63): A(), As(), at(), be(), bs(), bt(), C(), cc() (+55 more)
 
 ### Community 5 - "swiper-bundle.min.js"
 Cohesion: 0.07
@@ -388,72 +393,68 @@ Cohesion: 0.06
 Nodes (70): a(), Ae(), an(), at(), b(), be(), bt(), ce() (+62 more)
 
 ### Community 7 - "p"
-Cohesion: 0.04
-Nodes (50): ws(), vo(), al, Al(), ao(), As(), bi(), Bl() (+42 more)
+Cohesion: 0.05
+Nodes (43): _a, ao(), bi(), cl(), componentDidMount(), ec(), Eo, fc() (+35 more)
 
 ### Community 8 - "Illuminate\Http\Request"
 Cohesion: 0.04
-Nodes (13): AttendanceCalendarController, EvaluationExportController, TimesheetExportController, EmployeeController, GoogleController, HccSsoController, MonthlyWorkSettingController, EnsureAdmin (+5 more)
+Nodes (13): AttendanceCalendarController, EvaluationExportController, TimesheetExportController, EmployeeController, HccSsoController, HolidayController, EnsureAdmin, RedirectIfAuthenticated (+5 more)
 
 ### Community 9 - "js"
-Cohesion: 0.06
-Nodes (10): Bn(), _calculateBarValuePixels(), getLabelAndValue(), initialize(), jn(), js, g(), Ls() (+2 more)
+Cohesion: 0.05
+Nodes (15): Bn(), _calculateBarValuePixels(), getLabelAndValue(), getMaxOverflow(), jn(), js, g(), Ls() (+7 more)
 
 ### Community 10 - "c"
-Cohesion: 0.05
-Nodes (22): a(), c(), createTag(), d(), e(), f(), getFontProperties(), h() (+14 more)
+Cohesion: 0.06
+Nodes (7): c(), createTag(), s(), n(), t(), T, TextAnimatorDataProperty()
 
 ### Community 11 - "attr"
-Cohesion: 0.07
-Nodes (14): cy(), ee(), hi, ie(), li, ne(), oe(), oi (+6 more)
+Cohesion: 0.04
+Nodes (32): attr(), cy(), dmove(), ee(), hi, ie(), Jt(), ki (+24 more)
 
 ### Community 12 - "E"
 Cohesion: 0.04
-Nodes (62): af(), ag(), at(), B(), cc(), e(), Cm(), dE() (+54 more)
+Nodes (63): bl(), bz(), cc(), e(), Cl(), Cm(), Dk(), Dl() (+55 more)
 
 ### Community 13 - "a"
 Cohesion: 0.06
-Nodes (15): a(), Ae(), Bo(), configure(), determineDataLimits(), Di(), _generate(), _getTimestampsForTable() (+7 more)
+Nodes (16): a(), Ae(), Bo(), configure(), determineDataLimits(), Di(), _generate(), _getTimestampsForTable() (+8 more)
 
 ### Community 14 - "t"
 Cohesion: 0.08
 Nodes (69): a(), b(), bt(), C(), ct(), d(), dt(), e() (+61 more)
 
 ### Community 15 - "Illuminate\Database\Eloquent\Factories\HasFactory"
-Cohesion: 0.05
-Nodes (16): Apartment, ApartmentImage, CustomerInquiry, Department, Employee, Evaluation, EvaluationDetail, EvaluationGrade (+8 more)
+Cohesion: 0.06
+Nodes (15): Apartment, ApartmentImage, CustomerInquiry, Department, Evaluation, EvaluationDetail, EvaluationGrade, MonthlyWorkSetting (+7 more)
 
 ### Community 16 - "apexcharts.min.js"
-Cohesion: 0.03
-Nodes (41): amove(), attr(), ax(), ay(), bi, clipper(), componentTransfer(), createResizeHandles() (+33 more)
+Cohesion: 0.04
+Nodes (28): amove(), ax(), ay(), bi, clipper(), componentTransfer(), createResizeHandles(), createRotationHandle() (+20 more)
 
 ### Community 17 - "moment.js"
 Cohesion: 0.04
 Nodes (19): RFC-2822, add$1(), addSubtract$1(), addTimeToArrayFromToken(), extractFromRFC2822Strings(), getParseRegexForToken(), hasOwnProp(), localeWeekdays() (+11 more)
 
 ### Community 18 - "Ba"
-Cohesion: 0.07
-Nodes (19): _a, aa(), afterDatasetsUpdate(), afterInit(), Ba, Ca(), f(), generateLabels() (+11 more)
+Cohesion: 0.06
+Nodes (28): _a, aa(), afterDatasetsUpdate(), afterInit(), Ba, Ca(), draw(), Ee() (+20 more)
 
 ### Community 19 - "n"
-Cohesion: 0.05
-Nodes (58): bi(), bw(), cv(), Cw(), dd(), di(), Dw(), Dy() (+50 more)
+Cohesion: 0.07
+Nodes (40): aA(), ce(), cv(), Dy(), ea(), ee(), n(), ev() (+32 more)
 
 ### Community 20 - "bootstrap.bundle.min.js"
 Cohesion: 0.08
 Nodes (48): be(), Ce(), D(), De(), _e(), ei(), Fe(), fi() (+40 more)
 
-### Community 21 - ".constructor"
-Cohesion: 0.08
-Nodes (5): _a, da, ka(), Me, ms
-
-### Community 22 - "U"
-Cohesion: 0.05
-Nodes (69): A(), ac(), Al(), aR(), ay(), cA(), D(), da() (+61 more)
+### Community 22 - "rt"
+Cohesion: 0.07
+Nodes (40): _A(), ac(), aR(), ba(), br(), da(), dc(), Dn() (+32 more)
 
 ### Community 23 - "ti"
 Cohesion: 0.05
-Nodes (19): ai(), constructor(), cr(), ft(), gt(), hr(), lt(), Mi (+11 more)
+Nodes (20): ai(), constructor(), cr(), ft(), gt(), hr(), lt(), Mi (+12 more)
 
 ### Community 24 - "Ni"
 Cohesion: 0.08
@@ -471,21 +472,21 @@ Nodes (37): Ae(), B(), Be(), c(), $e(), ee(), F(), fe() (+29 more)
 Cohesion: 0.06
 Nodes (14): b(), bt, clipWith(), Ct, J(), linker(), linkTo(), maskWith() (+6 more)
 
-### Community 28 - "T"
-Cohesion: 0.06
-Nodes (45): Am(), ao(), aw(), bf(), c(), df(), eb(), Eg() (+37 more)
+### Community 28 - "q"
+Cohesion: 0.07
+Nodes (30): Ad(), Am(), ao(), bB(), eb(), ed(), I_(), ib() (+22 more)
 
 ### Community 29 - "Illuminate\Support\Facades\DB"
-Cohesion: 0.04
-Nodes (8): AttendanceImportController, {closure#9}(), {closure#5}(), WorkScheduleController, {closure#1}(), AttendanceFileReader, AttendanceImporter, {closure#6}()
+Cohesion: 0.05
+Nodes (6): AttendanceImportController, {closure#9}(), {closure#5}(), WorkScheduleController, AttendanceImporter, {closure#6}()
 
 ### Community 30 - "ja"
-Cohesion: 0.06
-Nodes (5): as, ja, os, ss, Ua
+Cohesion: 0.12
+Nodes (3): ja, ss, Ua
 
 ### Community 31 - "Controller"
-Cohesion: 0.09
-Nodes (4): EvaluationGradeController, MyEvaluationController, Controller, SsoClientController
+Cohesion: 0.08
+Nodes (6): EvaluationGradeController, MyEvaluationController, Controller, GoogleController, MonthlyWorkSettingController, SsoClientController
 
 ### Community 32 - "E"
 Cohesion: 0.09
@@ -495,57 +496,57 @@ Nodes (13): a(), b(), c(), E, g(), k(), l(), n() (+5 more)
 Cohesion: 0.04
 Nodes (46): pestphp/pest-plugin, autoload, autoload-dev, psr-4, psr-4, config, allow-plugins, optimize-autoloader (+38 more)
 
-### Community 34 - "User"
-Cohesion: 0.03
-Nodes (13): ResetPasswordMail, User, CreatesApplication, {closure#1}(), AttendanceRequestFilterTest, CourseManagementTest, ExampleTest, HccSsoTest (+5 more)
+### Community 34 - "Illuminate\Support\Facades\DB"
+Cohesion: 0.04
+Nodes (10): CreatesApplication, AttendanceCalendarTest, AttendanceRequestFilterTest, CourseManagementTest, ExampleTest, HolidayTest, TimesheetExportTest, UserDestroyTest (+2 more)
 
 ### Community 35 - "we"
-Cohesion: 0.06
-Nodes (15): center(), cx(), dx(), dy(), Ee, he, Jt(), ke (+7 more)
+Cohesion: 0.07
+Nodes (10): center(), cx(), dy(), Ee, he, ke, load(), we (+2 more)
 
 ### Community 36 - "Illuminate\Http\RedirectResponse"
-Cohesion: 0.06
-Nodes (4): AdminController, ProfileController, SettingController, UserController
+Cohesion: 0.05
+Nodes (7): AdminController, {closure#1}(), MenuController, ProfileController, SettingController, UserController, Menu
 
 ### Community 37 - "gr"
-Cohesion: 0.10
-Nodes (11): dc(), dr(), fr(), gr, ks, _l(), rl(), vt() (+3 more)
+Cohesion: 0.09
+Nodes (12): dc(), dr(), fr(), gr, jl, ks, _l(), rl() (+4 more)
 
 ### Community 38 - "kt"
 Cohesion: 0.07
-Nodes (9): draggable(), It(), Ja, kt, ls, Rt, Tt(), Xt() (+1 more)
+Nodes (10): draggable(), It(), Ja, kt, ls, Rt, Tt(), wt() (+2 more)
 
 ### Community 40 - "Y"
-Cohesion: 0.08
-Nodes (42): BG(), bv(), Bx(), Cr(), dc(), dv(), eM(), fD() (+34 more)
+Cohesion: 0.07
+Nodes (39): ag(), at(), B(), bp(), dE(), dg(), dv(), fD() (+31 more)
 
 ### Community 41 - ".constructor"
-Cohesion: 0.08
-Nodes (7): Ba, et(), Fa, Ge(), Ke(), La, za
+Cohesion: 0.24
+Nodes (4): Ba, et(), Ge(), Ke()
 
 ### Community 43 - "Qe"
 Cohesion: 0.10
-Nodes (11): animate(), css(), delay(), ii(), Qe, _queueNumberDelta(), _queueObject(), styleAttr() (+3 more)
+Nodes (13): animate(), css(), delay(), dx(), ii(), plot(), Qe, _queueNumberDelta() (+5 more)
 
 ### Community 44 - "shepherd.min.js"
-Cohesion: 0.06
-Nodes (51): Ab, ac(), B(), Bb(), Bc(), Cb(), Da(), ec (+43 more)
+Cohesion: 0.07
+Nodes (42): Ab, ac(), B(), Bc(), Da(), ec, F(), fc() (+34 more)
 
 ### Community 45 - "sweetalert2.min.js"
 Cohesion: 0.08
 Nodes (19): dt(), e(), emit(), En, Ft(), _getHandlersByEventName(), _main(), mt() (+11 more)
 
 ### Community 46 - "Category"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (7): CategoryController, {closure#2}(), Category, CategorySeeder, DatabaseSeeder, MenuSeeder, PostSeeder
 
 ### Community 47 - "EvaluationApprovalController.php"
 Cohesion: 0.06
 Nodes (7): {closure#17}(), {closure#18}(), {closure#20}(), {closure#28}(), {closure#33}(), {closure#34}(), EvaluationApprovalController
 
-### Community 48 - "X"
-Cohesion: 0.08
-Nodes (32): bz(), ef(), fk(), Fn(), gh(), Gx(), H(), Hh() (+24 more)
+### Community 48 - "Zx"
+Cohesion: 0.24
+Nodes (11): Bx(), Gx(), Hx(), jx(), kg(), qx(), Ux(), Wx() (+3 more)
 
 ### Community 49 - "AttendanceRequestController.php"
 Cohesion: 0.07
@@ -567,44 +568,44 @@ Nodes (38): calendar$1(), clone(), cloneWithOffset(), createLocal(), createUnix(
 Cohesion: 0.12
 Nodes (25): a(), b(), Bt(), D(), e(), f(), g(), h() (+17 more)
 
-### Community 55 - "P"
-Cohesion: 0.10
-Nodes (25): bp(), ce(), Dr(), ee(), n(), G(), Gl(), he() (+17 more)
+### Community 55 - "T"
+Cohesion: 0.06
+Nodes (55): Al(), An(), bf(), c(), Cf(), cg(), Cr(), df() (+47 more)
 
 ### Community 56 - "Ts"
-Cohesion: 0.15
-Nodes (16): An(), bn(), Cn(), cs(), ds(), In(), Is(), kn() (+8 more)
-
-### Community 57 - "qn"
-Cohesion: 0.05
-Nodes (42): au(), BD(), be(), bh(), Bs(), a(), bu(), y() (+34 more)
+Cohesion: 0.14
+Nodes (17): bn(), Cn(), cs(), ds(), Is(), mn(), i(), ms() (+9 more)
 
 ### Community 58 - "cs"
-Cohesion: 0.16
-Nodes (11): bl, cs, ds(), fs(), gl(), hs(), ps(), us() (+3 more)
+Cohesion: 0.10
+Nodes (16): al, bl, cs, dl, ds(), fs(), gl(), Gn (+8 more)
 
 ### Community 59 - "rs"
-Cohesion: 0.10
-Nodes (5): is(), kn(), rs, Sl, xs()
+Cohesion: 0.05
+Nodes (16): Al(), El, il(), is(), kn(), Ll(), ml(), nc (+8 more)
 
 ### Community 60 - "vt"
 Cohesion: 0.08
 Nodes (3): _currentTransform(), mt(), vt
 
 ### Community 61 - "Ta"
-Cohesion: 0.11
-Nodes (7): Jc, sa(), Sa, Ta, Wa(), X(), Xa()
+Cohesion: 0.13
+Nodes (4): Jc, Sa, Ta, X()
 
 ### Community 62 - "Zt"
 Cohesion: 0.09
-Nodes (14): Bt(), Ft(), Gt(), It(), jt(), kt(), mt(), qt() (+6 more)
+Nodes (15): Et(), Bt(), Ft(), Gt(), It(), jt(), kt(), mt() (+7 more)
+
+### Community 63 - "nw"
+Cohesion: 0.06
+Nodes (43): au(), be(), BG(), bh(), bi(), bu(), bw(), Cw() (+35 more)
 
 ### Community 64 - "C"
 Cohesion: 0.10
-Nodes (4): E(), b(), C, x()
+Nodes (3): b(), C, x()
 
 ### Community 65 - "kn"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (3): dn, kn, Tn()
 
 ### Community 66 - "_n"
@@ -620,32 +621,32 @@ Cohesion: 0.12
 Nodes (12): active(), as(), createPointHandles(), gi, init(), is(), Ka(), mutationHandler() (+4 more)
 
 ### Community 69 - "T"
-Cohesion: 0.12
-Nodes (33): Qr(), b(), Bo(), E(), f(), g(), r(), c() (+25 more)
+Cohesion: 0.11
+Nodes (39): Qr(), b(), Bo(), E(), f(), g(), r(), c() (+31 more)
 
 ### Community 70 - "l"
 Cohesion: 0.11
-Nodes (34): aA(), ap(), bB(), cp(), dp(), ep(), fp(), gp() (+26 more)
+Nodes (33): ap(), cp(), dp(), ep(), fp(), gp(), Hl(), hp() (+25 more)
 
 ### Community 71 - "n"
-Cohesion: 0.07
-Nodes (39): ao(), b(), co(), dn(), Do(), e(), ei(), eo() (+31 more)
+Cohesion: 0.08
+Nodes (37): ao(), b(), co(), dn(), Do(), e(), ei(), eo() (+29 more)
 
 ### Community 72 - "Illuminate\Database\Schema\Blueprint"
 Cohesion: 0.10
 Nodes (15): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}() (+7 more)
 
-### Community 73 - "El"
-Cohesion: 0.10
-Nodes (6): El, io, Ll(), nc, Vs, Wl()
+### Community 73 - "io"
+Cohesion: 0.13
+Nodes (7): eo(), io, ki, Ks(), Qs(), Ti(), Ys()
 
 ### Community 74 - "Post"
 Cohesion: 0.15
 Nodes (3): PostController, Post, CourseEmptyDataTest
 
 ### Community 75 - "t"
-Cohesion: 0.08
-Nodes (28): a(), At(), c(), constructor(), d(), _draw(), e(), _e (+20 more)
+Cohesion: 0.16
+Nodes (22): a(), c(), constructor(), d(), _draw(), e(), _e, f() (+14 more)
 
 ### Community 76 - "dragula.min.js"
 Cohesion: 0.21
@@ -655,21 +656,13 @@ Nodes (26): a(), b(), c(), D(), E(), ee(), F(), n() (+18 more)
 Cohesion: 0.09
 Nodes (29): absRound(), addSubtract(), clone$1(), createAdder(), createDuration(), createInvalid$1(), daysInMonth(), daysInYear() (+21 more)
 
-### Community 78 - "Menu"
-Cohesion: 0.14
-Nodes (3): {closure#1}(), MenuController, Menu
-
 ### Community 79 - "ge"
-Cohesion: 0.07
-Nodes (6): array(), Dt, ge, mi, plot(), Ue
-
-### Community 80 - "Lt"
-Cohesion: 0.10
-Nodes (3): Et(), Lt, st
+Cohesion: 0.09
+Nodes (4): array(), Dt, ge, Ue
 
 ### Community 82 - "Is"
-Cohesion: 0.09
-Nodes (14): Rl(), ac(), Cl, eventRangesToSegs(), eventRangeToSegs(), _eventStoreToSegs(), ii(), ir() (+6 more)
+Cohesion: 0.08
+Nodes (18): Rl(), ac(), Cl, Dn(), eventRangesToSegs(), eventRangeToSegs(), _eventStoreToSegs(), expand() (+10 more)
 
 ### Community 83 - "glightbox.min.js"
 Cohesion: 0.22
@@ -677,31 +670,35 @@ Nodes (23): a(), b(), c(), d(), e(), f(), g(), h() (+15 more)
 
 ### Community 84 - "lc"
 Cohesion: 0.13
-Nodes (3): Kc, lc, zc()
+Nodes (7): ha(), Ga(), lc, sa(), Wa(), Xa(), zc()
 
-### Community 85 - "ed"
-Cohesion: 0.11
-Nodes (18): Ad(), bk(), ed(), Ht(), kd(), kp(), Kr(), LC() (+10 more)
+### Community 85 - "xt"
+Cohesion: 0.16
+Nodes (4): ft(), gt(), pt(), xt
 
 ### Community 86 - "Ro"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (5): buildTicks(), Ci(), init(), mo(), Ro
+
+### Community 87 - ".register"
+Cohesion: 0.18
+Nodes (5): ce(), de, en, he(), te()
 
 ### Community 88 - "Qn"
 Cohesion: 0.06
-Nodes (13): bo, Ca, fl, Fs, hc, Jn, oi(), Qn() (+5 more)
+Nodes (13): bo, Ca, fl, Fs, ls, Oe(), oi(), Qn() (+5 more)
 
-### Community 90 - "ls"
-Cohesion: 0.08
-Nodes (15): dl, En(), eo(), Hl, ls, mn(), no(), Oe() (+7 more)
+### Community 90 - "qn"
+Cohesion: 0.15
+Nodes (17): BD(), Gd(), Hd(), Hn(), ii(), it(), jn(), me() (+9 more)
 
 ### Community 91 - "Lt"
 Cohesion: 0.10
 Nodes (6): ce, ci, fi, Lt(), targets(), wi
 
 ### Community 92 - "Qa"
-Cohesion: 0.14
-Nodes (9): ar(), ji(), ns(), Qa, qa(), ts(), Va, Ws() (+1 more)
+Cohesion: 0.15
+Nodes (8): ar(), ji(), ns(), Qa, ts(), Va, Ws(), zi()
 
 ### Community 93 - "getLocale"
 Cohesion: 0.11
@@ -720,40 +717,36 @@ Cohesion: 0.11
 Nodes (3): H, W, Y
 
 ### Community 98 - "sn"
-Cohesion: 0.09
-Nodes (6): ce(), de, en, he(), sn, te()
+Cohesion: 0.15
+Nodes (3): at(), sn, w()
 
 ### Community 99 - "ChatbotConfigService"
-Cohesion: 0.12
-Nodes (4): AddMonthlyLeaveBalance, AdminChatbotController, ChatbotConfigService, ChatbotService
+Cohesion: 0.18
+Nodes (3): AdminChatbotController, ChatbotConfigService, ChatbotService
 
 ### Community 102 - "admin-assets/js/app.js"
-Cohesion: 0.17
-Nodes (15): b(), c(), D(), G(), i(), l(), m(), n() (+7 more)
+Cohesion: 0.18
+Nodes (16): b(), c(), D(), E(), G(), i(), l(), m() (+8 more)
 
 ### Community 103 - "backend-content-form.js"
 Cohesion: 0.16
 Nodes (15): addGalleryFiles(), appendGalleryItem(), applySingleImage(), applySinglePdfFile(), bindDropZone(), bindFloorPlanItem(), applyFloorPlanImage(), showFloorPlanPreview() (+7 more)
 
 ### Community 104 - "n"
-Cohesion: 0.13
-Nodes (13): addPropertyDecorator(), extendPrototype(), g(), initialize$1(), n(), e(), f(), i() (+5 more)
+Cohesion: 0.09
+Nodes (25): a(), addPropertyDecorator(), d(), e(), extendPrototype(), f(), g(), getFontProperties() (+17 more)
 
 ### Community 105 - "n"
 Cohesion: 0.28
 Nodes (20): a(), e(), i(), n(), a(), c(), d(), f() (+12 more)
 
 ### Community 106 - "s"
-Cohesion: 0.05
-Nodes (36): an(), Be(), bo, _calculateBarIndexPixels(), De(), getMaxOverflow(), getPixelForTick(), getPixelForValue() (+28 more)
+Cohesion: 0.06
+Nodes (25): an(), Be(), bo, De(), getPixelForTick(), getPixelForValue(), H(), l() (+17 more)
 
-### Community 107 - "fo"
-Cohesion: 0.17
-Nodes (3): fo, Q, lo()
-
-### Community 109 - "O"
-Cohesion: 0.12
-Nodes (18): _A(), ba(), br(), fa(), ga(), mA(), O(), Ob() (+10 more)
+### Community 109 - "A"
+Cohesion: 0.06
+Nodes (40): A(), cA(), D(), fk(), gh(), gw(), Hh(), o() (+32 more)
 
 ### Community 110 - "index.js"
 Cohesion: 0.16
@@ -775,21 +768,25 @@ Nodes (19): crossProduct(), floatEqual(), floatZero(), getIntersection(), joinLi
 Cohesion: 0.13
 Nodes (7): initiateExpression(), applyEase(), ease(), easeIn(), easeOut(), executeExpression(), seedRandom()
 
+### Community 116 - "Wi"
+Cohesion: 0.18
+Nodes (3): Li(), si(), Wi
+
 ### Community 117 - "createUTC"
 Cohesion: 0.11
 Nodes (17): computeMonthsParse(), computeWeekdaysParse(), createLocalOrUTC(), createUTC(), handleStrictParse(), handleStrictParse$1(), isArray(), isObject() (+9 more)
 
 ### Community 118 - "E"
-Cohesion: 0.26
-Nodes (19): E(), Eb(), Fb(), G(), Hb(), ib(), J(), Ja() (+11 more)
+Cohesion: 0.24
+Nodes (20): Bb(), E(), Eb(), Fb(), G(), Hb(), ib(), J() (+12 more)
 
 ### Community 119 - "simplebar.min.js"
 Cohesion: 0.20
 Nodes (12): a(), e(), i(), m(), S(), b(), f(), g() (+4 more)
 
-### Community 120 - "sb"
-Cohesion: 0.24
-Nodes (12): _B(), cb(), db(), fb(), gB(), Lb(), pb(), sb() (+4 more)
+### Community 120 - "U"
+Cohesion: 0.07
+Nodes (38): ay(), bk(), bv(), ct(), dd(), Ez(), hy(), id() (+30 more)
 
 ### Community 121 - ".calculate"
 Cohesion: 0.16
@@ -804,8 +801,8 @@ Cohesion: 0.25
 Nodes (14): checkTaskStatus(), drawList(), editTodoList(), fetchIdFromObj(), findNextId(), isPriority(), isStatus(), load() (+6 more)
 
 ### Community 124 - "fn"
-Cohesion: 0.23
-Nodes (16): $a(), ab(), Ca(), D(), db(), fn(), Gb(), ha() (+8 more)
+Cohesion: 0.22
+Nodes (17): $a(), ab(), Ca(), D(), db(), fn(), Gb(), ha() (+9 more)
 
 ### Community 125 - "Illuminate\Support\Facades\Schema"
 Cohesion: 0.12
@@ -847,6 +844,10 @@ Nodes (8): editFileList(), favouriteBtn(), fetchIdFromObj(), fileDetailShow(), l
 Cohesion: 0.17
 Nodes (3): counter(), menuToggle, navLinks
 
+### Community 141 - "xt"
+Cohesion: 0.11
+Nodes (3): As, Ts, xt
+
 ### Community 143 - "dropzone-min.js"
 Cohesion: 0.30
 Nodes (9): a(), e(), i(), l(), n(), o(), r(), s() (+1 more)
@@ -854,6 +855,10 @@ Nodes (9): a(), e(), i(), l(), n(), o(), r(), s() (+1 more)
 ### Community 144 - "filepond.min.js"
 Cohesion: 0.20
 Nodes (5): ae(), o(), r(), le(), ue()
+
+### Community 145 - "User"
+Cohesion: 0.04
+Nodes (6): AddMonthlyLeaveBalance, ResetPasswordMail, Employee, User, AdminAccessTest, {closure#1}()
 
 ### Community 146 - "isotope.pkgd.min.js"
 Cohesion: 0.42
@@ -951,6 +956,10 @@ Nodes (6): f(), h(), n(), r(), w(), x()
 Cohesion: 0.52
 Nodes (5): filterData(), jobDetailShow(), loadCompaniesListData(), paginationEvents(), selectedPage()
 
+### Community 183 - "w"
+Cohesion: 0.20
+Nodes (4): HCameraElement(), i(), _typeof$2(), w()
+
 ### Community 190 - "job-candidate-grid.init.js"
 Cohesion: 0.60
 Nodes (4): isStatus(), loadCandidateListData(), paginationEvents(), selectedPage()
@@ -964,16 +973,16 @@ Cohesion: 0.60
 Nodes (4): filterData(), loadJobListData(), paginationEvents(), selectedPage()
 
 ### Community 195 - ".constructor"
-Cohesion: 0.06
-Nodes (32): Aa(), ba(), Cn(), Dn(), ea(), expand(), fa(), fi() (+24 more)
+Cohesion: 0.07
+Nodes (21): eo(), Aa(), ba(), da, ea(), En(), fa(), ga() (+13 more)
 
 ### Community 196 - "normalizeObjectUnits"
 Cohesion: 0.33
 Nodes (6): configFromObject(), Duration(), getPrioritizedUnits(), isDurationValid(), normalizeObjectUnits(), stringSet()
 
 ### Community 203 - "an"
-Cohesion: 0.09
-Nodes (13): Ol(), an(), bc(), en, es(), il(), Ki(), nl() (+5 more)
+Cohesion: 0.10
+Nodes (10): an(), bc(), en, es(), Ki(), nn(), on, rn() (+2 more)
 
 ### Community 204 - "oo"
 Cohesion: 0.14
@@ -1007,24 +1016,40 @@ Nodes (3): backend.evaluation_approvals._table, backend.evaluation_approvals._ta
 Cohesion: 0.50
 Nodes (3): backend.timesheet_export._penalty_table, backend.timesheet_export._table, backend.layouts.app
 
+### Community 446 - "qn"
+Cohesion: 0.23
+Nodes (3): Jn, qn, Zn()
+
+### Community 447 - "sb"
+Cohesion: 0.52
+Nodes (7): cb(), db(), sb(), tb(), mb(), wb(), xb()
+
+### Community 455 - "Cb"
+Cohesion: 0.50
+Nodes (5): Cb(), fa(), K(), ra(), Va()
+
+### Community 457 - "Cn"
+Cohesion: 0.15
+Nodes (10): Cn(), componentDidUpdate(), flushScrollReset(), fn(), fo(), Qt(), requestScrollReset(), uo (+2 more)
+
 ## Knowledge Gaps
-- **71 isolated node(s):** `backend.layouts.app`, `backend.layouts.app`, `backend.layouts.app`, `backend.layouts.app`, `backend.attendance._table` (+66 more)
+- **71 isolated node(s):** `backend.layouts.app`, `backend.layouts.app`, `backend.layouts.app`, `backend.layouts.app`, `backend.layouts.app` (+66 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1927 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **291 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **290 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `tn()` connect `we` to `index.global.min.js`, `an`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **Why does `tn()` connect `attr` to `index.global.min.js`, `an`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `E()` (e.g. with `h()` and `l()`) actually correct?**
   _`E()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `backend.layouts.app`, `backend.layouts.app`, `backend.layouts.app` to the rest of the system?**
   _71 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `chart.umd.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.02333490788852149 - nodes in this community are weakly interconnected._
-- **Why does `Jt()` connect `we` to `attr`, `apexcharts.min.js`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+  _Cohesion score 0.023429381199811052 - nodes in this community are weakly interconnected._
+- **Why does `Jt()` connect `attr` to `apexcharts.min.js`, `we`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `p()` (e.g. with `N()` and `i()`) actually correct?**
   _`p()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **Should `lord-icon-2.1.0.js` be split into smaller, more focused modules?**
