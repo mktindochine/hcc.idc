@@ -142,6 +142,9 @@
         <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
                 <button type="button" class="btn btn-sm btn-primary d-none" id="btn-bulk-edit-manager">Cập nhật hàng loạt</button>
+                @if(!request('view_deleted'))
+                    <button type="button" class="btn btn-sm btn-danger d-none" id="btn-bulk-delete"><i class="ri-delete-bin-fill align-bottom me-1"></i> Xóa hàng loạt (<span id="bulk-delete-count">0</span>)</button>
+                @endif
             </div>
         </div>
         <div id="employees-table-container">
@@ -224,14 +227,52 @@
 
         const btnBulk = document.getElementById('btn-bulk-edit-manager');
 
+        const btnBulkDelete = document.getElementById('btn-bulk-delete');
+
         function toggleBulkBtn() {
-            if (!btnBulk) return;
             const checkedCount = document.querySelectorAll('.employee-checkbox:checked').length;
-            if (checkedCount > 0) {
-                btnBulk.classList.remove('d-none');
-            } else {
-                btnBulk.classList.add('d-none');
+            if (btnBulk) btnBulk.classList.toggle('d-none', checkedCount === 0);
+            if (btnBulkDelete) {
+                btnBulkDelete.classList.toggle('d-none', checkedCount === 0);
+                document.getElementById('bulk-delete-count').textContent = checkedCount;
             }
+        }
+
+        if (btnBulkDelete) {
+            btnBulkDelete.addEventListener('click', function () {
+                const ids = Array.from(document.querySelectorAll('.employee-checkbox:checked')).map(cb => cb.value);
+                if (ids.length === 0) return;
+                Swal.fire({
+                    title: 'Xóa hàng loạt?',
+                    text: `Bạn có chắc chắn muốn xóa (ẩn) ${ids.length} nhân viên đã chọn? Phiếu và bảng công liên quan vẫn được giữ lại, có thể khôi phục ở mục "Đã xóa / Ẩn".`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: `Đồng ý xóa ${ids.length} nhân viên`,
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+                    fetch('{{ route("backend.employees.bulk-delete") }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({ employee_ids: ids })
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire('Thành công', data.message, 'success').then(() => window.location.reload());
+                        } else {
+                            Swal.fire('Lỗi', data.message || 'Có lỗi xảy ra', 'error');
+                        }
+                    })
+                    .catch(() => Swal.fire('Lỗi', 'Lỗi máy chủ!', 'error'));
+                });
+            });
         }
 
         function bindTableEvents() {

@@ -472,6 +472,23 @@ class EmployeeController extends Controller
         return back()->with('success', 'Xóa nhân viên thành công!');
     }
 
+    public function bulkDelete(Request $request)
+    {
+        $request->validate([
+            'employee_ids' => 'required|array|min:1',
+            'employee_ids.*' => 'integer|exists:employees,id',
+        ], [
+            'employee_ids.required' => 'Vui lòng chọn ít nhất một nhân viên để xóa.',
+        ]);
+
+        $count = \App\Models\Employee::whereIn('id', $request->employee_ids)->get()->each->delete()->count();
+
+        return response()->json([
+            'success' => true,
+            'message' => "Đã xóa (ẩn) thành công {$count} nhân viên!"
+        ]);
+    }
+
     public function restore($id)
     {
         $employee = \App\Models\Employee::withTrashed()->findOrFail($id);

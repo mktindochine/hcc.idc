@@ -180,6 +180,8 @@ Route::patch('admin/employees/{id}/manager', [\App\Http\Controllers\EmployeeCont
     ->middleware(['auth', \App\Http\Middleware\EnsureAdmin::class])->name('backend.employees.change-manager');
 Route::patch('admin/employees/{id}/hr', [\App\Http\Controllers\EmployeeController::class, 'changeHr'])
     ->middleware(['auth', \App\Http\Middleware\EnsureAdmin::class])->name('backend.employees.change-hr');
+Route::post('admin/employees/bulk-delete', [\App\Http\Controllers\EmployeeController::class, 'bulkDelete'])
+    ->middleware(['auth', \App\Http\Middleware\EnsureAdmin::class])->name('backend.employees.bulk-delete');
 Route::patch('admin/employees/bulk-manager', [\App\Http\Controllers\EmployeeController::class, 'bulkManager'])
     ->middleware(['auth', \App\Http\Middleware\EnsureAdmin::class])->name('backend.employees.bulk-manager');
 Route::get('admin/departments', [\App\Http\Controllers\DepartmentController::class, 'index'])
