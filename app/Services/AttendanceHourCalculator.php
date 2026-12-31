@@ -117,28 +117,44 @@ class AttendanceHourCalculator
             return $entry;
         }
         $reqStart = (string) $req->start_date;
-        if (substr($reqStart, 0, 10) !== $dateStr || strlen($reqStart) < 16) {
-            return $entry;
-        }
-        $tripStart = substr($reqStart, 11, 8);
-        if (strlen($tripStart) === 5) {
-            $tripStart .= ':00';
-        }
-        if ($tripStart === '00:00:00') {
-            return $entry;
-        }
+        $reqEnd = (string) $req->end_date;
         $punch = $in ?? $out;
         if (strlen($punch) === 5) {
             $punch .= ':00';
         }
-        if ($punch >= $tripStart) {
-            return $entry;
-        }
-        $copy = clone $entry;
-        $copy->checkin = $punch;
-        $copy->checkout = $tripStart;
+        $norm = function (string $dt): ?string {
+            if (strlen($dt) < 16) {
+                return null;
+            }
+            $t = substr($dt, 11, 8);
+            if (strlen($t) === 5) {
+                $t .= ':00';
+            }
 
-        return $copy;
+            return in_array($t, ['00:00:00', '23:59:59', '23:59:00'], true) ? null : $t;
+        };
+
+        // Quẹt trước giờ bắt đầu phiếu: coi như ở văn phòng đến lúc đi công tác
+        $tripStart = substr($reqStart, 0, 10) === $dateStr ? $norm($reqStart) : null;
+        if ($tripStart !== null && $punch < $tripStart) {
+            $copy = clone $entry;
+            $copy->checkin = $punch;
+            $copy->checkout = $tripStart;
+
+            return $copy;
+        }
+
+        // Quẹt sau giờ kết thúc phiếu: coi như về văn phòng từ lúc hết công tác đến lúc quẹt (giờ ra)
+        $tripEnd = substr($reqEnd, 0, 10) === $dateStr ? $norm($reqEnd) : null;
+        if ($tripEnd !== null && $punch > $tripEnd) {
+            $copy = clone $entry;
+            $copy->checkin = $tripEnd;
+            $copy->checkout = $punch;
+
+            return $copy;
+        }
+
+        return $entry;
     }
 
     public function calculateCongFromHours(float $hours, bool $isSaturday): float
