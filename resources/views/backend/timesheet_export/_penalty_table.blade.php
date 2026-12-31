@@ -8,7 +8,9 @@
                 <th rowspan="2" class="text-center align-middle">TÌNH<br>TRẠNG</th>
                 <th rowspan="2" class="text-center align-middle">Ngày vào làm</th>
                 <th rowspan="2" class="text-center align-middle">Ngày hết thử<br>việc</th>
-                <th colspan="{{ count($dates) }}" class="text-center">THỨ/NGÀY (PHÚT ĐI MUỘN / VỀ SỚM)</th>
+                @if(count($dates) > 0)
+                    <th colspan="{{ count($dates) }}" class="text-center">THỨ/NGÀY (PHÚT ĐI MUỘN / VỀ SỚM)</th>
+                @endif
                 <th rowspan="2" class="text-center align-middle text-wrap" style="min-width: 75px" title="Số lần đi trễ về sớm">S.lần<br>v.phạm</th>
                 <th rowspan="2" class="text-center align-middle text-wrap" style="min-width: 85px" title="Tổng số phút đi trễ về sớm">Tổng phút<br>v.phạm</th>
             </tr>

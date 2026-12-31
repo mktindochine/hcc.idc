@@ -472,4 +472,30 @@ class TimesheetExportTest extends TestCase
         // Total công: 1.0 (Mon) + 0.5 (Tue) + 0 (Wed) + 1.0 (Thu: 0.5 work + 0.5 leave) + 0.5 (Fri) + 0.5 (Sat) = 3.5
         $this->assertEquals(3.5, $reportData[0]['total_cong']);
     }
+
+    public function test_default_date_range_on_31st_does_not_overflow_month(): void
+    {
+        \Carbon\Carbon::setTestNow('2026-12-31 10:30:00');
+        try {
+            DB::table('employees')->insert([
+                'employee_code' => '000015',
+                'name' => 'Deleted Dummy',
+                'status' => 'active',
+                'deleted_at' => now(),
+            ]);
+
+            $response = $this->actingAs($this->admin)->get('/admin/timesheet-export');
+            $response->assertOk();
+
+            $this->assertSame('2026-11-16', $response->viewData('from'));
+            $this->assertSame('2026-12-15', $response->viewData('to'));
+            $this->assertCount(30, $response->viewData('dates'));
+
+            $codes = collect($response->viewData('reportData'))->pluck('employee_code')->all();
+            $this->assertContains('000456', $codes);
+            $this->assertNotContains('000015', $codes);
+        } finally {
+            \Carbon\Carbon::setTestNow();
+        }
+    }
 }

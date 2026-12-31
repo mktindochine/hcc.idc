@@ -222,15 +222,20 @@ class TimesheetExportController extends Controller
         
         $now = Carbon::now();
         $today = $now->format('Y-m-d');
-        // default 16 last month to 15 this month
-        $defaultFrom = $now->copy()->subMonth()->format('Y-m-16');
+        // default 16 last month to 15 this month (use subMonthNoOverflow so day 29-31 does not overflow)
+        $defaultFrom = $now->copy()->subMonthNoOverflow()->format('Y-m-16');
         $defaultTo = $now->format('Y-m-15');
         
-        $from = $request->input('from', $defaultFrom);
-        $to = $request->input('to', $defaultTo);
+        $from = $request->input('from') ?: $defaultFrom;
+        $to = $request->input('to') ?: $defaultTo;
         
-        $startDate = Carbon::parse($from);
-        $endDate = Carbon::parse($to);
+        $startDate = Carbon::parse($from)->startOfDay();
+        $endDate = Carbon::parse($to)->startOfDay();
+        if ($startDate->gt($endDate)) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+            $from = $startDate->format('Y-m-d');
+            $to = $endDate->format('Y-m-d');
+        }
         
         $dates = [];
         for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
@@ -240,6 +245,7 @@ class TimesheetExportController extends Controller
         $employeesQuery = DB::table('employees as e')
             ->leftJoin('departments as d', 'e.department_id', '=', 'd.id')
             ->select('e.id', 'e.employee_code', 'e.name', 'e.position', 'e.join_date', 'e.status', 'e.attendance_exempt', 'd.name as department_name')
+            ->whereNull('e.deleted_at')
             ->whereIn('e.status', ['active', 'probation']);
             
         if ($q) {
