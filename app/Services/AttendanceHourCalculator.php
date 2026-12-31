@@ -99,6 +99,48 @@ class AttendanceHourCalculator
         return $result;
     }
 
+    /**
+     * Ngày có phiếu công tác + chỉ có 1 lần quẹt (Vào == Ra hoặc thiếu 1 đầu) nằm TRƯỚC giờ bắt đầu phiếu:
+     * coi như nhân viên ở văn phòng từ lúc quẹt đến lúc bắt đầu đi công tác.
+     * Trả về entry đã nối (bản sao), hoặc entry gốc nếu không áp dụng.
+     */
+    public function bridgeBusinessTrip(?object $entry, object $req, string $dateStr): ?object
+    {
+        if (! $entry) {
+            return $entry;
+        }
+        $in = $entry->checkin ?? null;
+        $out = $entry->checkout ?? null;
+        $single = ($in !== null && $out === null) || ($in === null && $out !== null)
+            || ($in !== null && $out !== null && substr($in, 0, 5) === substr($out, 0, 5));
+        if (! $single) {
+            return $entry;
+        }
+        $reqStart = (string) $req->start_date;
+        if (substr($reqStart, 0, 10) !== $dateStr || strlen($reqStart) < 16) {
+            return $entry;
+        }
+        $tripStart = substr($reqStart, 11, 8);
+        if (strlen($tripStart) === 5) {
+            $tripStart .= ':00';
+        }
+        if ($tripStart === '00:00:00') {
+            return $entry;
+        }
+        $punch = $in ?? $out;
+        if (strlen($punch) === 5) {
+            $punch .= ':00';
+        }
+        if ($punch >= $tripStart) {
+            return $entry;
+        }
+        $copy = clone $entry;
+        $copy->checkin = $punch;
+        $copy->checkout = $tripStart;
+
+        return $copy;
+    }
+
     public function calculateCongFromHours(float $hours, bool $isSaturday): float
     {
         if ($isSaturday) {

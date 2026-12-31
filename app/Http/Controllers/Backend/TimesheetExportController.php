@@ -358,8 +358,12 @@ class TimesheetExportController extends Controller
                 $cong = 0;
                 $metrics = null;
                 
+                $tripForBridge = $dayRequests->firstWhere('type', 'business_trip');
+                $entryForCalc = ($entry && $tripForBridge && !$isNonWorkingDay)
+                    ? $calculator->bridgeBusinessTrip($entry, $tripForBridge, $dateStr)
+                    : $entry;
                 if ($entry) {
-                    $metrics = $calculator->calculate($entry, $rule);
+                    $metrics = $calculator->calculate($entryForCalc, $rule);
                     $hours = $metrics['regular_hours'] ?? 0;
                     $cong = $isNonWorkingDay ? 0 : ($metrics['cong'] ?? 0);
                 }

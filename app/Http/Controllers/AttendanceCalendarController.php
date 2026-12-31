@@ -211,10 +211,11 @@ class AttendanceCalendarController extends Controller
                         
                         // A missing punch should not erase the hours covered by the other
                         // punch. Treat it as the scheduled boundary when adding business time.
-                        $hasPunch = $entry && ($entry->checkin !== null || $entry->checkout !== null);
+                        $bridgedEntry = app(\App\Services\AttendanceHourCalculator::class)->bridgeBusinessTrip($entry, $dayReq, $dateStr);
+                        $hasPunch = $bridgedEntry && ($bridgedEntry->checkin !== null || $bridgedEntry->checkout !== null);
                         if ($hasPunch) {
-                            $punchStart = $entry->checkin !== null ? $seconds($entry->checkin) : $rStart;
-                            $punchEnd = $entry->checkout !== null ? $seconds($entry->checkout) : $rEnd;
+                            $punchStart = $bridgedEntry->checkin !== null ? $seconds($bridgedEntry->checkin) : $rStart;
+                            $punchEnd = $bridgedEntry->checkout !== null ? $seconds($bridgedEntry->checkout) : $rEnd;
                             $punchWorkOverlap = $overlap($punchStart, $punchEnd, $rStart, $rEnd);
                             $punchBreakOverlap = ($bStartSec && $bEndSec) ? $overlap($punchStart, $punchEnd, $bStartSec, $bEndSec) : 0;
                             $totalWorked = max(0, $punchWorkOverlap - $punchBreakOverlap) / 3600;
